@@ -1,6 +1,6 @@
 # Publishing Pilot
 
-Cited answers from your own reporting, on your own site. This repo holds the releases; the latest is **0.1.6**.
+Cited answers from your own reporting, on your own site. This repo holds the releases; the latest is **0.1.7**.
 
 ## Requirements
 
@@ -11,20 +11,41 @@ Cited answers from your own reporting, on your own site. This repo holds the rel
 
 ## Install
 
-Put in your own repo, your site's domain, its RSS or JSON feed, and your GitHub login as `<editor-login>`:
+**1a. Set your values.** Copy this block, change the four values to your own, and paste it into your terminal. Steps 1b, 1c and 2 use them, in the same terminal:
+
+- `REPO`: the GitHub repo to install into, as `ORG/NAME`, the part of its address after `github.com/`. An organisation's repo is the organisation's name, not your login.
+- `DOMAIN`: your site's domain, without `https://`.
+- `FEED`: your site's RSS or JSON feed.
+- `EDITOR_GITHUB_USERNAME`: the GitHub username of the editor who approves editorial changes, without `@`. If that's you, it's your own.
 
 ```bash
-mkdir -p publishing-pilot-install && cd publishing-pilot-install
-gh release download --repo publishing-pilot/releases --pattern 'publishing-pilot-home-*'
-shasum -a 256 -c publishing-pilot-home-*.tar.gz.sha256
-tar -xzf publishing-pilot-home-*.tar.gz
-python3 publishing-pilot-home-*/publishing-pilot/.pp/tools/deploy.py <owner>/<repo> \
-    --release publishing-pilot-home-*.tar.gz --domain news.example.com \
-    --feed https://news.example.com/feed.json --owning-editor <editor-login>
+REPO=example-news/site
+DOMAIN=news.example.com
+FEED=https://news.example.com/feed.xml
+EDITOR_GITHUB_USERNAME=your-github-username
 ```
 
-This opens one pull request on your repo. Nothing changes until you merge it. Its last line, `check: failed`, is expected: the guide's step 2 sets the secrets it checks. (No `shasum`? `sha256sum -c` reads the same file.)
+**1b. Download the release and check it.** Paste this as it is:
+
+```bash
+rm -rf ~/publishing-pilot-install && mkdir ~/publishing-pilot-install && cd ~/publishing-pilot-install
+gh release download --clobber --repo publishing-pilot/releases --pattern 'publishing-pilot-home-*'
+shasum -a 256 -c publishing-pilot-home-*.tar.gz.sha256
+tar -xzf publishing-pilot-home-*.tar.gz
+```
+
+1b replaces that folder each time, the clone 1c makes in it included: nothing in it is yours to keep. `shasum` prints `publishing-pilot-home-<version>.tar.gz: OK` (on Linux without `shasum`, `sha256sum -c` reads the same file). Anything else, stop: the download is not the release.
+
+**1c. Install.** Paste this as it is, in the same terminal:
+
+```bash
+python3 publishing-pilot-home-*/publishing-pilot/.pp/tools/deploy.py "$REPO" \
+    --release publishing-pilot-home-*.tar.gz --domain "$DOMAIN" \
+    --feed "$FEED" --owning-editor "$EDITOR_GITHUB_USERNAME"
+```
+
+It opens one pull request on your repo, prints its address and what's next, and exits 1 until step 2 is done: that's expected. Nothing changes until you merge it.
 
 ## Next
 
-Merge the pull request, then follow the guide it adds, `publishing-pilot/.pp/vendor/publishing-pilot-core/docs/getting-started.md`, from step 2.
+Follow the guide the pull request adds, `publishing-pilot/.pp/vendor/publishing-pilot-core/docs/getting-started.md`, from step 2: your model key, merging, and connecting the repo on the Desk.
