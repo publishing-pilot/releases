@@ -1,6 +1,6 @@
 # Publishing Pilot
 
-Cited answers from your own reporting, on your own site. This repo holds the releases; the latest is **0.1.7**.
+Cited answers from your own reporting, on your own site. This repo holds the releases; the latest is **0.1.8**.
 
 ## Requirements
 
